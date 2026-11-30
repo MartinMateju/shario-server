@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { CronHealthRegistry, CRITICAL_CRON_BUDGETS } from "@/infrastructure/operations/cron-health.js";
 import { CronSupervisor } from "@/infrastructure/scheduling/cron-supervisor.js";
@@ -11,6 +12,15 @@ describe("critical cron monitoring", () => {
     expect(health.checks(24 * 60_000).find((check) => check.id === "cron.reportPaidUnfulfilledOrders")?.status).toBe("ok");
     expect(health.checks(74 * 60_000).find((check) => check.id === "cron.sendUpcomingBookingReminders")?.status).toBe("ok");
     expect(health.checks(76 * 60_000).find((check) => check.id === "cron.sendUpcomingBookingReminders")?.reason).toBe("success_overdue");
+  });
+
+  it("only monitors crons that the API actually schedules", () => {
+    // A budget for an unscheduled job would keep operations health unhealthy.
+    const server = readFileSync(new URL("../../../src/server.ts", import.meta.url), "utf8");
+    const scheduled = new Set(
+      [...server.matchAll(/supervisor\.schedule\(\s*"([A-Za-z]+)"/g)].map((match) => match[1]),
+    );
+    expect(Object.keys(CRITICAL_CRON_BUDGETS).filter((name) => !scheduled.has(name))).toEqual([]);
   });
 
   it("reports failure and recovery even when outcomes have the same millisecond", () => {

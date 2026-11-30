@@ -14,7 +14,6 @@ export const CRITICAL_CRON_BUDGETS: Record<string, { successMs: number; runMs: n
   processVoucherManagementRefunds: { successMs: 5 * MINUTE, runMs: 4 * MINUTE },
   processBookingPaymentRefunds: { successMs: 5 * MINUTE, runMs: 4 * MINUTE },
   reconcileVoucherCheckoutSessions: { successMs: 5 * MINUTE, runMs: 4 * MINUTE },
-  reconcilePieceCheckouts: { successMs: 5 * MINUTE, runMs: 4 * MINUTE },
   reconcileCourseWaitlists: { successMs: 5 * MINUTE, runMs: 4 * MINUTE },
   removeExpiredTempBookings: { successMs: 7 * MINUTE, runMs: 5 * MINUTE },
   sendOutNotificationsAfterPayment: { successMs: 7 * MINUTE, runMs: 5 * MINUTE },

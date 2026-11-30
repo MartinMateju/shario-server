@@ -29,7 +29,7 @@ const save = (name: string, value: unknown) => writeFileSync(file(name), JSON.st
 const phase = process.argv[2];
 assert.equal(process.env.REHEARSAL_MODE, 'loopback-only');
 assert.match(process.env.MONGO_URI || '', /^mongodb:\/\/127\.0\.0\.1:\d+\/shario-rollback-test-/);
-assert.equal(process.env.REDIS_URL, 'redis://127.0.0.1:6379/15');
+assert.equal(process.env.REDIS_URL, 'redis://127.0.0.1:6381/15');
 await mongoose.connect(process.env.MONGO_URI!);
 
 const waitFor = async (check: () => Promise<boolean>, label: string) => {
