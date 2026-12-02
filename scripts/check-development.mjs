@@ -31,7 +31,7 @@ const email = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 const mongoUri = (value) =>
   /^mongodb(?:\+srv)?:\/\/[^/?]+\/[^?\s/]+(?:\?.*)?$/.test(value);
 
-const groups = [
+const groupsFor = (configuration) => [
   {
     name: "Application",
     required: true,
@@ -42,7 +42,6 @@ const groups = [
       REDIS_URL: (value) => /^rediss?:\/\//.test(value),
       ACCESS_TOKEN_SECRET: secret(32),
       REFRESH_TOKEN_SECRET: secret(32),
-      AUTH_EMAIL: email,
       EMAIL_SECRET_KEY: secret(16),
       COMMUNICATION_SECRET_KEY: secret(32),
       COMMUNICATION_SCHEDULER_INTERVAL_MS: (value) =>
@@ -65,18 +64,27 @@ const groups = [
     required: true,
     fields: {
       STRIPE_KEY: (value) => /^(?:sk|rk)_(?:test|live)_\S+$/.test(value),
-      WEBHOOK_SECRET: (value) => /^whsec_\S+$/.test(value),
+      // Signs only the legacy /webhook flow, so it matters only while enabled.
+      ...(configuration.LEGACY_PLATFORM_CHECKOUT_WEBHOOK_ENABLED?.trim() ===
+        "true" || filled(configuration.WEBHOOK_SECRET)
+        ? { WEBHOOK_SECRET: (value) => /^whsec_\S+$/.test(value) }
+        : {}),
       STRIPE_CONNECT_WEBHOOK_SECRET: (value) => /^whsec_\S+$/.test(value),
       STRIPE_BILLING_WEBHOOK_SECRET: (value) => /^whsec_\S+$/.test(value),
     },
   },
   {
-    name: "System SMTP",
+    // A separate SMTP mailbox is optional; without one, platform mail goes
+    // through Postmark SMTP with the system server token.
+    name: "Platform email",
     required: true,
-    fields: {
-      EMAIL_USER: email,
-      EMAIL_PASSWORD: null,
-    },
+    fields:
+      filled(configuration.EMAIL_USER) || filled(configuration.EMAIL_PASSWORD)
+        ? { EMAIL_USER: email, EMAIL_PASSWORD: null }
+        : {
+            POSTMARK_SYSTEM_SERVER_TOKEN: null,
+            POSTMARK_SYSTEM_FROM_EMAIL: email,
+          },
   },
   {
     name: "Managed tenant email",
@@ -102,7 +110,7 @@ const groups = [
 ];
 
 export const inspectConfiguration = (configuration) => {
-  const checks = groups.map(({ name, required, fields }) => {
+  const checks = groupsFor(configuration).map(({ name, required, fields }) => {
     const issues = Object.entries(fields).flatMap(([key, validate]) => {
       const value = configuration[key];
       const reason = !filled(value)

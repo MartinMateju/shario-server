@@ -8,7 +8,10 @@ import mongoose from "mongoose";
 import User from "@/modules/user/user.model.js";
 import Booking from "@/modules/booking/booking.model.js";
 import Order from "@/modules/order/order.model.js";
-import { sendEmail } from "@/infrastructure/email/nodemailer.client.js";
+import {
+  getPlatformSenderEmail,
+  sendEmail,
+} from "@/infrastructure/email/nodemailer.client.js";
 import {
   getAuthenticatedUserEmail,
   getAuthenticatedUserId,
@@ -594,7 +597,7 @@ export const requestRefundParticipants = async (
         : "";
 
     await sendEmail({
-      from: process.env.AUTH_EMAIL || "no-reply@shario.io",
+      from: getPlatformSenderEmail(),
       to: process.env.ADMIN_EMAIL || "support@shario.io",
       subject: `Refund Request: Booking ${bookingId}`,
       text: `User ${user.firstname} ${user.lastname} (${user.email}) requests a refund for booking ${bookingId} (${productName}).\n\nMessage: ${message}`,

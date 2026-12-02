@@ -1,4 +1,7 @@
-import { sendEmail as sendPlatformEmail } from "@/infrastructure/email/nodemailer.client.js";
+import {
+  getPlatformSenderEmail,
+  sendEmail as sendPlatformEmail,
+} from "@/infrastructure/email/nodemailer.client.js";
 import Booking from "@/modules/booking/booking.model.js";
 import { resolveCustomerBookingLink } from "@/modules/booking/customer-booking-link.service.js";
 import { sendManagedTenantEmail as sendEmail } from "@/infrastructure/email/managed-email.service.js";
@@ -233,7 +236,7 @@ export const sendBookingConfirmationEmail = async ({
 export const sendAdminWarningEmail = async ({ subject, message }) => {
   try {
     await sendPlatformEmail({
-      from: process.env.AUTH_EMAIL || "no-reply@shario.io",
+      from: getPlatformSenderEmail(),
       to: process.env.ADMIN_EMAIL || "support@shario.io",
       subject: `Rezervační systém | Upozornění | ${subject}`,
       html: `

@@ -1,6 +1,7 @@
 # Unapplied plan: creates five paid Node services + private paid Redis (~$45/month).
 # No provider credentials are included. Read docs/RENDER.md before applying.
-# Provider inputs are prompted once on shario-api and referenced by its workers.
+# Only provider-issued credentials are prompted (once, on shario-api) and
+# referenced by its workers; every other setting is fixed below.
 # Generated application secrets belong only to this new Shario environment.
 # Confirm all shario-* resource names are unused; existing names can be updated.
 # yaml-language-server: $schema=https://render.com/schema/render.yaml.json
@@ -27,29 +28,9 @@ services:
       type: keyvalue
       name: shario-redis
       property: connectionString
-  - key: SERVER_URL
-    sync: false
-  - key: CLIENT_URL
-    sync: false
   - key: MONGO_URI
     sync: false
-  - key: AUTH_EMAIL
-    sync: false
-  - key: EMAIL_USER
-    sync: false
-  - key: EMAIL_PASSWORD
-    sync: false
-  - key: EMAIL_HOST
-    sync: false
-  - key: EMAIL_PORT
-    sync: false
-  - key: EMAIL_SECURE
-    sync: false
   - key: STRIPE_KEY
-    sync: false
-  - key: STRIPE_TENANT_BILLING_MODE
-    sync: false
-  - key: WEBHOOK_SECRET
     sync: false
   - key: STRIPE_CONNECT_WEBHOOK_SECRET
     sync: false
@@ -59,19 +40,11 @@ services:
     sync: false
   - key: POSTMARK_SYSTEM_SERVER_TOKEN
     sync: false
-  - key: POSTMARK_SYSTEM_FROM_EMAIL
-    sync: false
-  - key: POSTMARK_OUTBOUND_WEBHOOK_URL
-    sync: false
   - key: R2_ACCOUNT_ID
     sync: false
   - key: R2_ACCESS_KEY_ID
     sync: false
   - key: R2_SECRET_ACCESS_KEY
-    sync: false
-  - key: R2_BUCKET
-    sync: false
-  - key: R2_PUBLIC_URL
     sync: false
 - type: worker
   name: shario-notifications
@@ -92,66 +65,16 @@ services:
       type: keyvalue
       name: shario-redis
       property: connectionString
-  - key: SERVER_URL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: SERVER_URL
-  - key: CLIENT_URL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: CLIENT_URL
   - key: MONGO_URI
     fromService:
       type: web
       name: shario-api
       envVarKey: MONGO_URI
-  - key: AUTH_EMAIL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: AUTH_EMAIL
-  - key: EMAIL_USER
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: EMAIL_USER
-  - key: EMAIL_PASSWORD
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: EMAIL_PASSWORD
-  - key: EMAIL_HOST
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: EMAIL_HOST
-  - key: EMAIL_PORT
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: EMAIL_PORT
-  - key: EMAIL_SECURE
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: EMAIL_SECURE
   - key: STRIPE_KEY
     fromService:
       type: web
       name: shario-api
       envVarKey: STRIPE_KEY
-  - key: STRIPE_TENANT_BILLING_MODE
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: STRIPE_TENANT_BILLING_MODE
-  - key: WEBHOOK_SECRET
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: WEBHOOK_SECRET
   - key: STRIPE_CONNECT_WEBHOOK_SECRET
     fromService:
       type: web
@@ -172,16 +95,6 @@ services:
       type: web
       name: shario-api
       envVarKey: POSTMARK_SYSTEM_SERVER_TOKEN
-  - key: POSTMARK_SYSTEM_FROM_EMAIL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: POSTMARK_SYSTEM_FROM_EMAIL
-  - key: POSTMARK_OUTBOUND_WEBHOOK_URL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: POSTMARK_OUTBOUND_WEBHOOK_URL
   - key: R2_ACCOUNT_ID
     fromService:
       type: web
@@ -197,16 +110,6 @@ services:
       type: web
       name: shario-api
       envVarKey: R2_SECRET_ACCESS_KEY
-  - key: R2_BUCKET
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: R2_BUCKET
-  - key: R2_PUBLIC_URL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: R2_PUBLIC_URL
 - type: worker
   name: shario-communication-emails
   runtime: node
@@ -226,66 +129,16 @@ services:
       type: keyvalue
       name: shario-redis
       property: connectionString
-  - key: SERVER_URL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: SERVER_URL
-  - key: CLIENT_URL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: CLIENT_URL
   - key: MONGO_URI
     fromService:
       type: web
       name: shario-api
       envVarKey: MONGO_URI
-  - key: AUTH_EMAIL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: AUTH_EMAIL
-  - key: EMAIL_USER
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: EMAIL_USER
-  - key: EMAIL_PASSWORD
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: EMAIL_PASSWORD
-  - key: EMAIL_HOST
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: EMAIL_HOST
-  - key: EMAIL_PORT
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: EMAIL_PORT
-  - key: EMAIL_SECURE
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: EMAIL_SECURE
   - key: STRIPE_KEY
     fromService:
       type: web
       name: shario-api
       envVarKey: STRIPE_KEY
-  - key: STRIPE_TENANT_BILLING_MODE
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: STRIPE_TENANT_BILLING_MODE
-  - key: WEBHOOK_SECRET
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: WEBHOOK_SECRET
   - key: STRIPE_CONNECT_WEBHOOK_SECRET
     fromService:
       type: web
@@ -306,16 +159,6 @@ services:
       type: web
       name: shario-api
       envVarKey: POSTMARK_SYSTEM_SERVER_TOKEN
-  - key: POSTMARK_SYSTEM_FROM_EMAIL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: POSTMARK_SYSTEM_FROM_EMAIL
-  - key: POSTMARK_OUTBOUND_WEBHOOK_URL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: POSTMARK_OUTBOUND_WEBHOOK_URL
   - key: R2_ACCOUNT_ID
     fromService:
       type: web
@@ -331,16 +174,6 @@ services:
       type: web
       name: shario-api
       envVarKey: R2_SECRET_ACCESS_KEY
-  - key: R2_BUCKET
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: R2_BUCKET
-  - key: R2_PUBLIC_URL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: R2_PUBLIC_URL
 - type: worker
   name: shario-communication-scheduler
   runtime: node
@@ -360,66 +193,16 @@ services:
       type: keyvalue
       name: shario-redis
       property: connectionString
-  - key: SERVER_URL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: SERVER_URL
-  - key: CLIENT_URL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: CLIENT_URL
   - key: MONGO_URI
     fromService:
       type: web
       name: shario-api
       envVarKey: MONGO_URI
-  - key: AUTH_EMAIL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: AUTH_EMAIL
-  - key: EMAIL_USER
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: EMAIL_USER
-  - key: EMAIL_PASSWORD
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: EMAIL_PASSWORD
-  - key: EMAIL_HOST
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: EMAIL_HOST
-  - key: EMAIL_PORT
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: EMAIL_PORT
-  - key: EMAIL_SECURE
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: EMAIL_SECURE
   - key: STRIPE_KEY
     fromService:
       type: web
       name: shario-api
       envVarKey: STRIPE_KEY
-  - key: STRIPE_TENANT_BILLING_MODE
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: STRIPE_TENANT_BILLING_MODE
-  - key: WEBHOOK_SECRET
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: WEBHOOK_SECRET
   - key: STRIPE_CONNECT_WEBHOOK_SECRET
     fromService:
       type: web
@@ -440,16 +223,6 @@ services:
       type: web
       name: shario-api
       envVarKey: POSTMARK_SYSTEM_SERVER_TOKEN
-  - key: POSTMARK_SYSTEM_FROM_EMAIL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: POSTMARK_SYSTEM_FROM_EMAIL
-  - key: POSTMARK_OUTBOUND_WEBHOOK_URL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: POSTMARK_OUTBOUND_WEBHOOK_URL
   - key: R2_ACCOUNT_ID
     fromService:
       type: web
@@ -465,16 +238,6 @@ services:
       type: web
       name: shario-api
       envVarKey: R2_SECRET_ACCESS_KEY
-  - key: R2_BUCKET
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: R2_BUCKET
-  - key: R2_PUBLIC_URL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: R2_PUBLIC_URL
 - type: worker
   name: shario-data-imports
   runtime: node
@@ -494,66 +257,16 @@ services:
       type: keyvalue
       name: shario-redis
       property: connectionString
-  - key: SERVER_URL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: SERVER_URL
-  - key: CLIENT_URL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: CLIENT_URL
   - key: MONGO_URI
     fromService:
       type: web
       name: shario-api
       envVarKey: MONGO_URI
-  - key: AUTH_EMAIL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: AUTH_EMAIL
-  - key: EMAIL_USER
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: EMAIL_USER
-  - key: EMAIL_PASSWORD
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: EMAIL_PASSWORD
-  - key: EMAIL_HOST
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: EMAIL_HOST
-  - key: EMAIL_PORT
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: EMAIL_PORT
-  - key: EMAIL_SECURE
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: EMAIL_SECURE
   - key: STRIPE_KEY
     fromService:
       type: web
       name: shario-api
       envVarKey: STRIPE_KEY
-  - key: STRIPE_TENANT_BILLING_MODE
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: STRIPE_TENANT_BILLING_MODE
-  - key: WEBHOOK_SECRET
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: WEBHOOK_SECRET
   - key: STRIPE_CONNECT_WEBHOOK_SECRET
     fromService:
       type: web
@@ -574,16 +287,6 @@ services:
       type: web
       name: shario-api
       envVarKey: POSTMARK_SYSTEM_SERVER_TOKEN
-  - key: POSTMARK_SYSTEM_FROM_EMAIL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: POSTMARK_SYSTEM_FROM_EMAIL
-  - key: POSTMARK_OUTBOUND_WEBHOOK_URL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: POSTMARK_OUTBOUND_WEBHOOK_URL
   - key: R2_ACCOUNT_ID
     fromService:
       type: web
@@ -599,16 +302,6 @@ services:
       type: web
       name: shario-api
       envVarKey: R2_SECRET_ACCESS_KEY
-  - key: R2_BUCKET
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: R2_BUCKET
-  - key: R2_PUBLIC_URL
-    fromService:
-      type: web
-      name: shario-api
-      envVarKey: R2_PUBLIC_URL
 - type: keyvalue
   name: shario-redis
   region: frankfurt
@@ -653,6 +346,22 @@ envVarGroups:
     value: shario-production
   - key: POSTMARK_MESSAGE_STREAM
     value: outbound
+  - key: SERVER_URL
+    value: https://api.shario.io
+  - key: CLIENT_URL
+    value: https://shario.io
+  # Start in Stripe test mode; switch to live together with an sk_live_ key.
+  - key: STRIPE_TENANT_BILLING_MODE
+    value: test
+  # Platform mail goes through Postmark SMTP with POSTMARK_SYSTEM_SERVER_TOKEN.
+  - key: POSTMARK_SYSTEM_FROM_EMAIL
+    value: no-reply@notify.shario.io
+  - key: POSTMARK_OUTBOUND_WEBHOOK_URL
+    value: https://api.shario.io/webhooks/postmark/outbound
+  - key: R2_BUCKET
+    value: shario-assets
+  - key: R2_PUBLIC_URL
+    value: https://api.shario.io/media/public
   - key: ACCESS_TOKEN_SECRET
     generateValue: true
   - key: REFRESH_TOKEN_SECRET
