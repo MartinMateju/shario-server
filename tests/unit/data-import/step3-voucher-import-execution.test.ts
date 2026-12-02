@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   processStaged: vi.fn((args) => args),
@@ -178,6 +178,9 @@ const rowArgs = ({
 describe("voucher import execution", () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    // The fixtures describe vouchers expiring 2027-08-01; pin the clock so
+    // they stay unexpired whenever the suite runs.
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-08-02T00:00:00Z") });
     mocks.voucherTenantLock.mockResolvedValue({
       settings: { timezone: "UTC" },
     });
@@ -203,6 +206,10 @@ describe("voucher import execution", () => {
       withTransaction: mocks.withTransaction,
       endSession: mocks.endSession,
     } as never);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("creates an active liability snapshot without reservation, order, or credit side effects", async () => {
