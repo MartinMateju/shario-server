@@ -394,10 +394,15 @@ describe("bounded customer directory", () => {
     const other = user(3001);
     const foreignUser = user(3002, { tenant: foreign });
     await User.collection.insertMany([...rows, other, foreignUser]);
+    // The HTTP route reads the real clock, so these memberships must stay
+    // current whenever the suite runs rather than only until a fixed date.
+    const live = {
+      currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+    };
     await UserMembership.collection.insertMany([
-      ...rows.map((row) => membership(row._id, "Clay Club")),
-      membership(other._id, "Other"),
-      membership(foreignUser._id, "Clay Club", { tenant: foreign }),
+      ...rows.map((row) => membership(row._id, "Clay Club", live)),
+      membership(other._id, "Other", live),
+      membership(foreignUser._id, "Clay Club", { ...live, tenant: foreign }),
     ]);
     const hydration = vi.spyOn(metrics, "withCustomerDirectoryMetrics");
     const response = await request(app)
