@@ -165,7 +165,11 @@ const envSchema = z
         .optional(),
     ),
 
-    AUTH_EMAIL: z.string().trim().email(),
+    // Defaults to POSTMARK_SYSTEM_FROM_EMAIL (or EMAIL_USER) when unset.
+    AUTH_EMAIL: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().email().optional(),
+    ),
 
     /*
      * Centrally managed end-customer OAuth. These values are optional as a
@@ -195,9 +199,14 @@ const envSchema = z
     |--------------------------------------------------------------------------
     */
 
-    EMAIL_USER: z.string().trim().email(),
+    // Optional separate SMTP mailbox; without it, platform mail is sent
+    // through Postmark SMTP using POSTMARK_SYSTEM_SERVER_TOKEN.
+    EMAIL_USER: z.preprocess(
+      emptyStringToUndefined,
+      z.string().trim().email().optional(),
+    ),
 
-    EMAIL_PASSWORD: z.string().min(1),
+    EMAIL_PASSWORD: optionalString,
 
     EMAIL_HOST: optionalString,
 
@@ -416,7 +425,8 @@ const envSchema = z
       z.enum(["test", "live"]).default("test"),
     ),
 
-    WEBHOOK_SECRET: z.string().trim().min(1),
+    // Signs only the legacy /webhook platform checkout flow.
+    WEBHOOK_SECRET: optionalString,
 
     LEGACY_PLATFORM_CHECKOUT_WEBHOOK_ENABLED: z.preprocess(
       emptyStringToUndefined,
@@ -594,6 +604,38 @@ const envSchema = z
       }
     }
 
+    if (Boolean(value.EMAIL_USER) !== Boolean(value.EMAIL_PASSWORD)) {
+      context.addIssue({
+        code: "custom",
+        path: [value.EMAIL_USER ? "EMAIL_PASSWORD" : "EMAIL_USER"],
+        message:
+          "Set both EMAIL_USER and EMAIL_PASSWORD, or neither to send through Postmark.",
+      });
+    } else if (
+      !value.EMAIL_USER &&
+      (!value.POSTMARK_SYSTEM_SERVER_TOKEN || !value.POSTMARK_SYSTEM_FROM_EMAIL)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["POSTMARK_SYSTEM_SERVER_TOKEN"],
+        message:
+          "Platform email needs POSTMARK_SYSTEM_SERVER_TOKEN and POSTMARK_SYSTEM_FROM_EMAIL, " +
+          "or EMAIL_USER and EMAIL_PASSWORD.",
+      });
+    }
+
+    if (
+      value.LEGACY_PLATFORM_CHECKOUT_WEBHOOK_ENABLED === "true" &&
+      !value.WEBHOOK_SECRET
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["WEBHOOK_SECRET"],
+        message:
+          "WEBHOOK_SECRET is required while LEGACY_PLATFORM_CHECKOUT_WEBHOOK_ENABLED=true.",
+      });
+    }
+
     const message = getStripeConnectWebhookConfigurationError({
       nodeEnv: value.NODE_ENV,
       webhookSecret: value.STRIPE_CONNECT_WEBHOOK_SECRET,
@@ -752,4 +794,3 @@ const envSchema = z
 export const env = envSchema.parse(process.env);
 
 export type Environment = z.infer<typeof envSchema>;
-

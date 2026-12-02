@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
 
 import { logger } from "@/config/logger.js";
-import { sendEmail } from "@/infrastructure/email/nodemailer.client.js";
+import {
+  getDefaultSenderDomain,
+  sendEmail,
+} from "@/infrastructure/email/nodemailer.client.js";
 import { getTenantOrThrow } from "@/modules/tenants/services/tenant.service.js";
 import {
   resolveRolloutEligibleAppLocale,
@@ -36,7 +39,7 @@ const isTenantBillingEmailEnabled = (): boolean =>
 
 const getMessageId = (deliveryKey: string): string => {
   const digest = createHash("sha256").update(deliveryKey).digest("hex");
-  const senderDomain = process.env.EMAIL_USER?.split("@")[1] || "shario.io";
+  const senderDomain = getDefaultSenderDomain();
 
   return `<tenant-billing-${digest}@${senderDomain}>`;
 };

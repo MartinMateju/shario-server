@@ -73,6 +73,50 @@ describe("development doctor", () => {
     }
   });
 
+  it("accepts Postmark as the only platform email provider", async () => {
+    const configuration = {
+      ...configured(),
+      AUTH_EMAIL: "",
+      WEBHOOK_SECRET: "",
+      EMAIL_USER: "",
+      EMAIL_PASSWORD: "",
+      POSTMARK_SYSTEM_SERVER_TOKEN: "private-postmark-server-token",
+      POSTMARK_SYSTEM_FROM_EMAIL: "no-reply@notify.shario.io",
+    };
+    const checks = inspectConfiguration(configuration);
+    const email = checks.find((check) => check.name === "Platform email");
+    const stripe = checks.find((check) => check.name === "Stripe payments");
+    const application = checks.find((check) => check.name === "Application");
+    expect(email).toMatchObject({ required: true, status: "ok" });
+    expect(stripe.status).toBe("ok");
+    expect(application.status).toBe("ok");
+  });
+
+  it("asks for Postmark sending details when no SMTP mailbox is configured", () => {
+    const checks = inspectConfiguration({
+      ...configured(),
+      EMAIL_USER: "",
+      EMAIL_PASSWORD: "",
+    });
+    const email = checks.find((check) => check.name === "Platform email");
+    expect(email.issues.map(({ key }) => key)).toEqual([
+      "POSTMARK_SYSTEM_SERVER_TOKEN",
+      "POSTMARK_SYSTEM_FROM_EMAIL",
+    ]);
+  });
+
+  it("requires the legacy checkout signing secret only while that webhook is enabled", () => {
+    const checks = inspectConfiguration({
+      ...configured(),
+      WEBHOOK_SECRET: "",
+      LEGACY_PLATFORM_CHECKOUT_WEBHOOK_ENABLED: "true",
+    });
+    const stripe = checks.find((check) => check.name === "Stripe payments");
+    expect(stripe.issues).toEqual([
+      { key: "WEBHOOK_SECRET", reason: "missing" },
+    ]);
+  });
+
   it("requires the correct Mongo key and explicit application database without probing an alias", async () => {
     const createConnection = vi.fn();
     const aliasReport = await runDoctor(

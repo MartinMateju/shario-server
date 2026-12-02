@@ -160,6 +160,17 @@ describe("legacy platform Checkout webhook migration compatibility", () => {
     ).toBe(false);
   });
 
+  it("rejects deliveries as unverifiable when no legacy signing secret is configured", () => {
+    vi.stubEnv("WEBHOOK_SECRET", "");
+
+    expect(() =>
+      legacyPlatformCheckoutWebhookService.constructEvent({
+        rawBody: Buffer.from("{}"),
+        signature: "t=1,v1=unsigned",
+      }),
+    ).toThrow(/signature/i);
+  });
+
   it("fulfills a pre-Connect platform booking order with a retryable lease", async () => {
     const snapshot = createOrderSnapshot();
     const claimedOrder = createClaimedOrder();

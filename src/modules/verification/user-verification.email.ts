@@ -2,12 +2,12 @@ import {
   COMMUNICATION_CONTENT_LOCALE,
   type CommunicationContentLocale,
 } from "@/shared/i18n/communication-locales.js";
+import { getPlatformSenderEmail } from "@/infrastructure/email/nodemailer.client.js";
 import { formatUserMemberNumber } from "@/modules/user/user-member-number.service.js";
 
 import {
   DEFAULT_REGISTRATION_VIDEO_URL,
   DEFAULT_STUDIO_RULES_URL,
-  DEFAULT_VERIFICATION_FROM_EMAIL,
 } from "./user-verification.constants.js";
 
 const escapeHtml = (value: unknown): string => {
@@ -23,7 +23,7 @@ export const buildVerificationEmail = ({
   email,
   verificationUrl,
   studioName = "shario.io",
-  from = DEFAULT_VERIFICATION_FROM_EMAIL,
+  from = getPlatformSenderEmail(),
   locale = COMMUNICATION_CONTENT_LOCALE.CS,
 }: {
   email: string;
@@ -82,7 +82,7 @@ export const buildRegistrationConfirmationEmail = ({
   customId,
   memberNumber = null,
   firstname = "",
-  from = DEFAULT_VERIFICATION_FROM_EMAIL,
+  from = getPlatformSenderEmail(),
 }: {
   email: string;
   customId: string;
