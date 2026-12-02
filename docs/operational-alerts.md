@@ -6,8 +6,8 @@ The implementation is opt-in. These PRs and the local rehearsal do not activate 
 
 ## Activate after the reviewed release
 
-1. Deploy the reviewed API and all three worker revisions. Set a dedicated random `OPS_MONITOR_TOKEN` (32–512 characters) and the same `OPS_MONITOR_NAMESPACE=shario-production` on those four services. Keep the default `OPS_MONITOR_WORKERS=communication-email,communication-scheduler,data-import`. Use a different namespace/token for any test environment. Never expose this token in the frontend, URLs or logs.
-2. Store these **repository secrets** in `shario-server`: `OPS_MONITOR_TOKEN`, `OPS_MONITOR_SMTP_USER`, `OPS_MONITOR_SMTP_PASSWORD`. Use a credential approved for operational mail. For the existing Postmark transactional SMTP service, the verified server token works as both SMTP username and password; a dedicated operational sending credential avoids coupling alerts to customer-mail credentials. Do not copy secrets into this document or a PR.
+1. Deploy the reviewed API and all three worker revisions. The Render Blueprint generates a dedicated random `OPS_MONITOR_TOKEN` and sets `OPS_MONITOR_NAMESPACE=shario-production` in the shared `shario-production-runtime` group, so all four services use the same values. Keep the default `OPS_MONITOR_WORKERS=communication-email,communication-scheduler,data-import`. Use a different namespace/token for any test environment. Never expose this token in the frontend, URLs or logs.
+2. Store these **repository secrets** in `shario-server`: `OPS_MONITOR_TOKEN` (copy the generated value from the Render group), `OPS_MONITOR_SMTP_USER`, `OPS_MONITOR_SMTP_PASSWORD`. Use a credential approved for operational mail. For the existing Postmark transactional SMTP service, the verified server token works as both SMTP username and password; a dedicated operational sending credential avoids coupling alerts to customer-mail credentials. Do not copy secrets into this document or a PR.
 3. Configure the following **repository variables**. Determine the API origin from the deployed service configuration; use its direct HTTPS origin rather than an unverified alias.
 
 | Variable | Value |

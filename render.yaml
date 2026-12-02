@@ -671,3 +671,7 @@ envVarGroups:
     generateValue: true
   - key: POSTMARK_OUTBOUND_WEBHOOK_PASSWORD
     generateValue: true
+  - key: OPS_MONITOR_NAMESPACE
+    value: shario-production
+  - key: OPS_MONITOR_TOKEN
+    generateValue: true
