@@ -24,7 +24,7 @@ test('does not inherit credentials, environment files, proxies or Node hooks', (
     assert.equal(env.AWS_SECRET_ACCESS_KEY, undefined);
     assert.equal(env.HTTPS_PROXY, undefined);
     assert.equal(env.E2E_TEST_MODE, undefined, 'worker queues must remain enabled');
-    assert.equal(env.REDIS_URL, 'redis://127.0.0.1:6379/15');
+    assert.equal(env.REDIS_URL, 'redis://127.0.0.1:6381/15');
   } finally {
     for (const [key, value] of Object.entries(previous)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
   }

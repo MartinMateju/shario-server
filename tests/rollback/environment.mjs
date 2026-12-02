@@ -15,7 +15,7 @@ export function rehearsalEnvironment({ mongoUri, directory, guard, apiPort = 431
     NODE_OPTIONS: `--require=${guard} --max-old-space-size=4096`,
     REHEARSAL_MODE: 'loopback-only', REHEARSAL_DIRECTORY: directory,
     REHEARSAL_BLOCKED_FILE: join(directory, 'blocked-network.jsonl'),
-    MONGO_URI: mongoUri, REDIS_URL: 'redis://127.0.0.1:6379/15',
+    MONGO_URI: mongoUri, REDIS_URL: 'redis://127.0.0.1:6381/15',
     PORT: String(apiPort), SERVER_URL: `http://127.0.0.1:${apiPort}`,
     CLIENT_URL: `http://127.0.0.1:${clientPort}`, DEVELOPMENT_ROOT_DOMAIN: 'shario.localhost',
     NEXT_PUBLIC_SITE_URL: `http://shario.localhost:${clientPort}`,

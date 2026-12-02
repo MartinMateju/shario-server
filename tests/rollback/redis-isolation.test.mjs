@@ -6,7 +6,7 @@ import {
   REDIS_OWNER_KEY,
 } from "./redis-isolation.mjs";
 
-const url = "redis://127.0.0.1:6379/15";
+const url = "redis://127.0.0.1:6381/15";
 function fixture() {
   const keys = new Map();
   const commands = [];
@@ -53,13 +53,13 @@ test("requires explicit dedicated ownership and a credential-free loopback datab
     /explicit dedicated ownership/,
   );
   for (const destination of [
-    "redis://production.example:6379/15",
-    "redis://localhost:6379/15",
-    "redis://127.0.0.1:6379/0",
+    "redis://production.example:6381/15",
+    "redis://localhost:6381/15",
+    "redis://127.0.0.1:6381/0",
     "redis://127.0.0.1/15",
-    "redis://user:password@127.0.0.1:6379/15",
-    "redis://127.0.0.1:6379/15?db=0",
-    "redis://127.0.0.1:6379/15#other",
+    "redis://user:password@127.0.0.1:6381/15",
+    "redis://127.0.0.1:6381/15?db=0",
+    "redis://127.0.0.1:6381/15#other",
     "not-a-url",
   ]) {
     await assert.rejects(
